@@ -1,2 +1,2 @@
-pytest-homeassistant-custom-component>=0.13.375
+pytest-homeassistant-custom-component>=0.13.200,<0.13.317
 ruff>=0.17.6
