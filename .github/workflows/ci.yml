@@ -44,7 +44,7 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
   tests:
     name: pytest

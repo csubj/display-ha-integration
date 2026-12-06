@@ -1,7 +1,12 @@
 {
   "domain": "displayd",
   "name": "displayd",
-  "codeowners": ["@csubj"],
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@csubj"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/csubj/display-ha-integration",
