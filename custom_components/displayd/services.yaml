@@ -208,3 +208,112 @@ stop_bus:
         device:
           integration: displayd
           multiple: true
+send_qr:
+  fields:
+    text:
+      example: https://example.com/guest
+      selector:
+        text: null
+    wifi_ssid:
+      example: HCF-Guest
+      selector:
+        text: null
+    wifi_password:
+      example: guestwifi2026
+      selector:
+        text:
+          type: password
+    wifi_auth:
+      selector:
+        select:
+          options:
+          - WPA
+          - WEP
+          - nopass
+    wifi_hidden:
+      selector:
+        boolean: null
+    contact_name:
+      example: Doe,John
+      selector:
+        text: null
+    contact_org:
+      selector:
+        text: null
+    contact_tel:
+      selector:
+        text: null
+    contact_email:
+      selector:
+        text: null
+    contact_url:
+      selector:
+        text: null
+    contact_address:
+      selector:
+        text: null
+    tel:
+      example: +1 555 010 9999
+      selector:
+        text: null
+    sms_number:
+      selector:
+        text: null
+    sms_message:
+      selector:
+        text: null
+    email_to:
+      selector:
+        text: null
+    email_subject:
+      selector:
+        text: null
+    email_body:
+      selector:
+        text: null
+    latitude:
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: 0.0001
+    longitude:
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: 0.0001
+    geo_label:
+      selector:
+        text: null
+    ecc:
+      selector:
+        select:
+          options:
+          - L
+          - M
+          - Q
+          - H
+    duration_seconds:
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+    brightness:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: '%'
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true

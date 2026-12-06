@@ -21,30 +21,54 @@ from .const import (
     ALIGNMENTS,
     ATTR_ALIGN,
     ATTR_BOARD,
+    ATTR_BRIGHTNESS,
     ATTR_COLOR,
     ATTR_CONDITION,
     ATTR_CONFIG_ENTRY,
+    ATTR_CONTACT_ADDRESS,
+    ATTR_CONTACT_EMAIL,
+    ATTR_CONTACT_NAME,
+    ATTR_CONTACT_ORG,
+    ATTR_CONTACT_TEL,
+    ATTR_CONTACT_URL,
     ATTR_DURATION_MINUTES,
     ATTR_DURATION_SECONDS,
+    ATTR_ECC,
+    ATTR_EMAIL_BODY,
+    ATTR_EMAIL_SUBJECT,
+    ATTR_EMAIL_TO,
     ATTR_FONT,
     ATTR_FRAME_DELAY_MS,
     ATTR_FRAMES,
+    ATTR_GEO_LABEL,
     ATTR_ICON,
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
     ATTR_PANEL,
     ATTR_PERCENT,
     ATTR_REPEAT,
     ATTR_SCROLL,
+    ATTR_SMS_MESSAGE,
+    ATTR_SMS_NUMBER,
     ATTR_SPEED,
     ATTR_STACK,
+    ATTR_TEL,
     ATTR_TEXT,
     ATTR_URL,
     ATTR_WAKEUP,
+    ATTR_WIFI_AUTH,
+    ATTR_WIFI_HIDDEN,
+    ATTR_WIFI_PASSWORD,
+    ATTR_WIFI_SSID,
     DOMAIN,
     MAX_SPECIAL_MINUTES,
+    QR_AUTHS,
+    QR_ECC_LEVELS,
     SERVICE_CANCEL_SPECIAL,
     SERVICE_CLEAR,
     SERVICE_PLAY_GIF,
     SERVICE_SEND_FRAMES,
+    SERVICE_SEND_QR,
     SERVICE_SEND_TEXT,
     SERVICE_SET_BRIGHTNESS,
     SERVICE_START_BUS,
@@ -168,6 +192,93 @@ def _base_schema(extra: dict[Any, Any]) -> vol.Schema:
     )
 
 
+def _qr_payload(call: ServiceCall) -> dict[str, Any]:
+    """Build the QR payload displayd takes, rejecting no payload or several.
+
+    The service is flat so it reads well in the automation editor; displayd
+    takes one nested object, so the fields are grouped here.
+    """
+    data = call.data
+    payloads: dict[str, Any] = {}
+    if ATTR_TEXT in data:
+        payloads["text"] = data[ATTR_TEXT]
+
+    wifi: dict[str, Any] = {}
+    for attr, key in (
+        (ATTR_WIFI_PASSWORD, "password"),
+        (ATTR_WIFI_AUTH, "auth"),
+        (ATTR_WIFI_HIDDEN, "hidden"),
+    ):
+        if attr in data:
+            wifi[key] = data[attr]
+    if ATTR_WIFI_SSID in data:
+        payloads["wifi"] = {"ssid": data[ATTR_WIFI_SSID], **wifi}
+    elif wifi:
+        raise ServiceValidationError(f"the Wi-Fi fields need {ATTR_WIFI_SSID}")
+
+    contact = {
+        k: data[k]
+        for k in (
+            ATTR_CONTACT_NAME,
+            ATTR_CONTACT_ORG,
+            ATTR_CONTACT_TEL,
+            ATTR_CONTACT_EMAIL,
+            ATTR_CONTACT_URL,
+            ATTR_CONTACT_ADDRESS,
+        )
+        if k in data
+    }
+    if contact:
+        payloads["contact"] = {
+            "name": contact.get(ATTR_CONTACT_NAME),
+            "org": contact.get(ATTR_CONTACT_ORG),
+            "tel": contact.get(ATTR_CONTACT_TEL),
+            "email": contact.get(ATTR_CONTACT_EMAIL),
+            "url": contact.get(ATTR_CONTACT_URL),
+            "address": contact.get(ATTR_CONTACT_ADDRESS),
+        }
+
+    if ATTR_TEL in data:
+        payloads["tel"] = data[ATTR_TEL]
+
+    if ATTR_SMS_NUMBER in data:
+        payloads["sms"] = {
+            "number": data[ATTR_SMS_NUMBER],
+            "message": data.get(ATTR_SMS_MESSAGE, ""),
+        }
+    elif ATTR_SMS_MESSAGE in data:
+        raise ServiceValidationError(f"{ATTR_SMS_MESSAGE} needs {ATTR_SMS_NUMBER}")
+
+    if ATTR_EMAIL_TO in data:
+        payloads["email"] = {
+            "to": data[ATTR_EMAIL_TO],
+            "subject": data.get(ATTR_EMAIL_SUBJECT, ""),
+            "body": data.get(ATTR_EMAIL_BODY, ""),
+        }
+    elif ATTR_EMAIL_SUBJECT in data or ATTR_EMAIL_BODY in data:
+        raise ServiceValidationError(
+            f"{ATTR_EMAIL_SUBJECT}/{ATTR_EMAIL_BODY} needs {ATTR_EMAIL_TO}"
+        )
+
+    if ATTR_LATITUDE in data or ATTR_LONGITUDE in data:
+        if ATTR_LATITUDE not in data or ATTR_LONGITUDE not in data:
+            raise ServiceValidationError(
+                f"a map pin needs both {ATTR_LATITUDE} and {ATTR_LONGITUDE}"
+            )
+        payloads["geo"] = {
+            "latitude": data[ATTR_LATITUDE],
+            "longitude": data[ATTR_LONGITUDE],
+            "label": data.get(ATTR_GEO_LABEL, ""),
+        }
+
+    if len(payloads) != 1:
+        raise ServiceValidationError(
+            "pass exactly one QR payload: text, wifi_ssid, contact_*, tel, "
+            "sms_number, email_to or latitude/longitude"
+        )
+    return payloads
+
+
 @callback
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the displayd services once per Home Assistant instance."""
@@ -225,6 +336,19 @@ def async_register_services(hass: HomeAssistant) -> None:
                 call.data[ATTR_FRAMES],
                 call.data.get(ATTR_FRAME_DELAY_MS),
             ),
+        )
+
+    async def handle_send_qr(call: ServiceCall) -> None:
+        payload = _qr_payload(call)
+        kwargs = {
+            key: call.data[key]
+            for key in (ATTR_ECC, ATTR_DURATION_SECONDS, ATTR_BRIGHTNESS)
+            if key in call.data
+        }
+        await _run(
+            hass,
+            call,
+            lambda t: t.client.async_send_qr(t.panel, payload, **kwargs),
         )
 
     async def handle_trigger_special(call: ServiceCall) -> None:
@@ -315,6 +439,48 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        SERVICE_SEND_QR,
+        handle_send_qr,
+        schema=_base_schema(
+            {
+                vol.Optional(ATTR_TEXT): vol.All(cv.string, vol.Length(min=1, max=512)),
+                vol.Optional(ATTR_WIFI_SSID): vol.All(
+                    cv.string, vol.Length(min=1, max=32)
+                ),
+                vol.Optional(ATTR_WIFI_PASSWORD): cv.string,
+                vol.Optional(ATTR_WIFI_AUTH): vol.In(QR_AUTHS),
+                vol.Optional(ATTR_WIFI_HIDDEN): cv.boolean,
+                vol.Optional(ATTR_CONTACT_NAME): cv.string,
+                vol.Optional(ATTR_CONTACT_ORG): cv.string,
+                vol.Optional(ATTR_CONTACT_TEL): cv.string,
+                vol.Optional(ATTR_CONTACT_EMAIL): cv.string,
+                vol.Optional(ATTR_CONTACT_URL): cv.string,
+                vol.Optional(ATTR_CONTACT_ADDRESS): cv.string,
+                vol.Optional(ATTR_TEL): cv.string,
+                vol.Optional(ATTR_SMS_NUMBER): cv.string,
+                vol.Optional(ATTR_SMS_MESSAGE): cv.string,
+                vol.Optional(ATTR_EMAIL_TO): cv.string,
+                vol.Optional(ATTR_EMAIL_SUBJECT): cv.string,
+                vol.Optional(ATTR_EMAIL_BODY): cv.string,
+                vol.Optional(ATTR_LATITUDE): vol.All(
+                    vol.Coerce(float), vol.Range(min=-90, max=90)
+                ),
+                vol.Optional(ATTR_LONGITUDE): vol.All(
+                    vol.Coerce(float), vol.Range(min=-180, max=180)
+                ),
+                vol.Optional(ATTR_GEO_LABEL): cv.string,
+                vol.Optional(ATTR_ECC): vol.In(QR_ECC_LEVELS),
+                vol.Optional(ATTR_DURATION_SECONDS): vol.All(
+                    vol.Coerce(int), vol.Range(min=0, max=86400)
+                ),
+                vol.Optional(ATTR_BRIGHTNESS): vol.All(
+                    vol.Coerce(int), vol.Range(min=0, max=100)
+                ),
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
         SERVICE_TRIGGER_SPECIAL,
         handle_trigger_special,
         schema=_base_schema(
@@ -356,6 +522,7 @@ def async_unregister_services(hass: HomeAssistant) -> None:
         SERVICE_SET_BRIGHTNESS,
         SERVICE_PLAY_GIF,
         SERVICE_SEND_FRAMES,
+        SERVICE_SEND_QR,
         SERVICE_TRIGGER_SPECIAL,
         SERVICE_CANCEL_SPECIAL,
         SERVICE_START_BUS,

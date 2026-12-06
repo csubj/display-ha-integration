@@ -31,6 +31,7 @@ Actions (services):
 | `displayd.set_brightness` | Backlight 0-100 |
 | `displayd.play_gif` | Pixoo: the panel downloads and loops a GIF by URL |
 | `displayd.send_frames` | Pixoo: upload raw RGB24 frames, base64 encoded |
+| `displayd.send_qr` | Pixoo: draw a QR symbol — a Wi-Fi join code, a URL or text, a contact card, a phone number, an SMS or email draft, or a map pin |
 | `displayd.trigger_special` / `displayd.cancel_special` | Animation-set specials and holidays |
 | `displayd.start_bus` / `displayd.stop_bus` | Transit board sessions |
 
@@ -117,6 +118,22 @@ Halloween art for the evening:
           duration_minutes: 240
 ```
 
+Guest Wi-Fi on the panel while people are over:
+
+```yaml
+      - action: displayd.send_qr
+        target:
+          device_id: 6b6f...
+        data:
+          wifi_ssid: HCF-Guest
+          wifi_password: guestwifi2026
+          duration_seconds: 14400
+```
+
+The code stays on the panel until something else writes to it; `duration_seconds`
+only holds the weather idle loop off, so the loop cannot repaint over it while
+guests are still arriving.
+
 Commute board when you leave work:
 
 ```yaml
@@ -160,6 +177,28 @@ to prove the URL during setup.
 | `501` | Action raises an error naming the unsupported operation |
 | `400` | Action raises an error with displayd's message |
 | unreachable | `ConfigEntryNotReady` at setup, retried by Home Assistant |
+
+### QR payloads
+
+`displayd.send_qr` takes exactly one payload. The integration groups the flat
+fields into the object displayd expects:
+
+| Fields | What the code does when scanned |
+| --- | --- |
+| `text` | Shows the string, opens it as a URL, or offers to search — whatever the scanner decides. |
+| `wifi_ssid`, `wifi_password`, `wifi_auth`, `wifi_hidden` | Joins the network without typing a password. `wifi_auth` is `WPA` (also WPA2/WPA3), `WEP` or `nopass`. |
+| `contact_name`, `contact_org`, `contact_tel`, `contact_email`, `contact_url`, `contact_address` | Offers to save a contact (MECARD). |
+| `tel` | Opens the dialler with the number filled in. |
+| `sms_number`, `sms_message` | Opens a pre-filled text message. |
+| `email_to`, `email_subject`, `email_body` | Opens a pre-filled email. |
+| `latitude`, `longitude`, `geo_label` | Drops a map pin. |
+
+`ecc` picks the error-correction level (`L`, `M`, `Q`, `H`; default `M`) and
+`brightness` sets the backlight before the symbol is drawn. Payloads are capped
+by the panel, not by the integration: a 64x64 Pixoo holds 230 bytes at `L`, 180
+at `M`, 130 at `Q` and 98 at `H`, and a longer payload is rejected with that
+size in the error. Only Pixoo panels can show a QR code; an Awtrix panel raises
+the `501` error below.
 
 ## Limitations
 

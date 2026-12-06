@@ -40,6 +40,7 @@ SERVICE_TRIGGER_SPECIAL: Final = "trigger_special"
 SERVICE_CANCEL_SPECIAL: Final = "cancel_special"
 SERVICE_START_BUS: Final = "start_bus"
 SERVICE_STOP_BUS: Final = "stop_bus"
+SERVICE_SEND_QR: Final = "send_qr"
 
 # Service fields.
 ATTR_PANEL: Final = "panel"
@@ -62,8 +63,31 @@ ATTR_FRAME_DELAY_MS: Final = "frame_delay_ms"
 ATTR_CONDITION: Final = "condition"
 ATTR_DURATION_MINUTES: Final = "duration_minutes"
 ATTR_BOARD: Final = "board"
+ATTR_ECC: Final = "ecc"
+ATTR_BRIGHTNESS: Final = "brightness"
+ATTR_TEL: Final = "tel"
+ATTR_WIFI_SSID: Final = "wifi_ssid"
+ATTR_WIFI_PASSWORD: Final = "wifi_password"
+ATTR_WIFI_AUTH: Final = "wifi_auth"
+ATTR_WIFI_HIDDEN: Final = "wifi_hidden"
+ATTR_CONTACT_NAME: Final = "contact_name"
+ATTR_CONTACT_ORG: Final = "contact_org"
+ATTR_CONTACT_TEL: Final = "contact_tel"
+ATTR_CONTACT_EMAIL: Final = "contact_email"
+ATTR_CONTACT_URL: Final = "contact_url"
+ATTR_CONTACT_ADDRESS: Final = "contact_address"
+ATTR_SMS_NUMBER: Final = "sms_number"
+ATTR_SMS_MESSAGE: Final = "sms_message"
+ATTR_EMAIL_TO: Final = "email_to"
+ATTR_EMAIL_SUBJECT: Final = "email_subject"
+ATTR_EMAIL_BODY: Final = "email_body"
+ATTR_LATITUDE: Final = "latitude"
+ATTR_LONGITUDE: Final = "longitude"
+ATTR_GEO_LABEL: Final = "geo_label"
 
 ALIGNMENTS: Final = ["left", "center", "right"]
+QR_AUTHS: Final = ["WPA", "WEP", "nopass"]
+QR_ECC_LEVELS: Final = ["L", "M", "Q", "H"]
 
 # Entity keys, used for unique ids and translations.
 KEY_CONNECTIVITY: Final = "connectivity"

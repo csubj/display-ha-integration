@@ -177,6 +177,25 @@ class DisplaydClient:
         payload.update({k: v for k, v in optional.items() if v is not None})
         return await self._request("POST", f"/v1/devices/{panel}/text", payload=payload)
 
+    async def async_send_qr(
+        self,
+        panel: str,
+        payload: dict[str, Any],
+        *,
+        ecc: str | None = None,
+        duration_seconds: int | None = None,
+        brightness: int | None = None,
+    ) -> dict[str, Any]:
+        """Draw a QR symbol: one payload object (text, wifi, contact, ...)."""
+        body: dict[str, Any] = dict(payload)
+        optional = {
+            "ecc": ecc,
+            "duration_seconds": duration_seconds,
+            "brightness": brightness,
+        }
+        body.update({k: v for k, v in optional.items() if v is not None})
+        return await self._request("POST", f"/v1/devices/{panel}/qr", payload=body)
+
     async def async_clear(self, panel: str) -> dict[str, Any]:
         """Dismiss the current message or blank the panel."""
         return await self._request("POST", f"/v1/devices/{panel}/clear")

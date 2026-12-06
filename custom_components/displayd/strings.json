@@ -228,6 +228,102 @@
           "name": "displayd instance"
         }
       }
+    },
+    "send_qr": {
+      "name": "Send QR code",
+      "description": "Draw a QR symbol on a Pixoo panel: a Wi-Fi join code, a URL or any text, a contact card, a phone number, an SMS draft, an email draft or a map pin. Pass exactly one payload. The symbol stays until something else writes to the panel.",
+      "fields": {
+        "text": {
+          "name": "Text or URL",
+          "description": "Any string to encode, up to 512 characters: a URL, a note, a Wi-Fi network name."
+        },
+        "wifi_ssid": {
+          "name": "Wi-Fi network",
+          "description": "SSID of the network to join. A phone scans the code and joins without typing a password."
+        },
+        "wifi_password": {
+          "name": "Wi-Fi password",
+          "description": "Passphrase for the network. Leave empty for an open network with wifi_auth nopass."
+        },
+        "wifi_auth": {
+          "name": "Wi-Fi security",
+          "description": "WPA covers WPA2 and WPA3. Default WPA."
+        },
+        "wifi_hidden": {
+          "name": "Hidden network",
+          "description": "Set when the network does not broadcast its SSID."
+        },
+        "contact_name": {
+          "name": "Contact name",
+          "description": "Display name, or Last,First."
+        },
+        "contact_org": {
+          "name": "Contact organisation"
+        },
+        "contact_tel": {
+          "name": "Contact phone"
+        },
+        "contact_email": {
+          "name": "Contact email"
+        },
+        "contact_url": {
+          "name": "Contact URL"
+        },
+        "contact_address": {
+          "name": "Contact address"
+        },
+        "tel": {
+          "name": "Phone number",
+          "description": "Opens the dialler with the number filled in."
+        },
+        "sms_number": {
+          "name": "SMS number"
+        },
+        "sms_message": {
+          "name": "SMS message",
+          "description": "Message text to pre-fill."
+        },
+        "email_to": {
+          "name": "Email address"
+        },
+        "email_subject": {
+          "name": "Email subject"
+        },
+        "email_body": {
+          "name": "Email body"
+        },
+        "latitude": {
+          "name": "Latitude",
+          "description": "Decimal degrees, with longitude, for a map pin."
+        },
+        "longitude": {
+          "name": "Longitude"
+        },
+        "geo_label": {
+          "name": "Place name",
+          "description": "Optional label for the map pin."
+        },
+        "ecc": {
+          "name": "Error correction",
+          "description": "L, M, Q or H. Default M. A lower level fits a longer payload, a higher one survives more bloom on the panel."
+        },
+        "duration_seconds": {
+          "name": "Duration",
+          "description": "Seconds the weather idle loop stays off the panel. Default is displayd's configured hold. The code stays up until something else writes."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Backlight 0-100 to set before the symbol is drawn."
+        },
+        "panel": {
+          "name": "Panel name",
+          "description": "The panel name from displayd's configuration. Leave empty to target every panel."
+        },
+        "config_entry_id": {
+          "name": "displayd instance",
+          "description": "Required when several displayd instances are configured and you target by panel name."
+        }
+      }
     }
   }
 }
