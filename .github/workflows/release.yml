@@ -51,7 +51,7 @@ jobs:
             echo "::error::tag $TAG does not match manifest version $mv"; exit 1
           fi
           echo "version=$mv" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: install checks
