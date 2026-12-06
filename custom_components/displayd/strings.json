@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to displayd",
+        "description": "Enter the base URL of the displayd service and, if it was started with `DISPLAYS_API_TOKEN`, the bearer token. Panels are addressed by the names in displayd's own configuration.",
+        "data": {
+          "url": "URL",
+          "token": "API token"
+        },
+        "data_description": {
+          "url": "For example `http://displays.hcf:8080` or `http://10.0.0.50:8080`. No trailing path.",
+          "token": "Optional. Leave empty when displayd runs without `DISPLAYS_API_TOKEN`."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update the displayd token",
+        "description": "displayd rejected the stored token. Enter the current one.",
+        "data": {
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach displayd at that URL.",
+      "invalid_auth": "displayd rejected the API token.",
+      "unknown": "Unexpected error talking to displayd."
+    },
+    "abort": {
+      "already_configured": "This displayd instance is already configured.",
+      "reauth_successful": "The displayd token was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "displayd options",
+        "data": {
+          "scan_interval": "Poll interval (seconds)",
+          "probe": "Probe panels on every poll",
+          "special_minutes": "Special duration (minutes)"
+        },
+        "data_description": {
+          "scan_interval": "How often to read panel and idle-loop state. Minimum 15 seconds.",
+          "probe": "Ask displayd to contact each panel on every poll. Turn this off to only read displayd's own state.",
+          "special_minutes": "How long a special triggered from the Special select entity stays up. Default 30, maximum 1440."
+        }
+      }
+    }
+  },
+  "services": {
+    "send_text": {
+      "name": "Send text",
+      "description": "Draw or scroll a message on a panel.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "The message to show, up to 512 characters."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Hex colour such as `#00FF00`."
+        },
+        "align": {
+          "name": "Alignment"
+        },
+        "scroll": {
+          "name": "Scroll"
+        },
+        "speed": {
+          "name": "Scroll speed",
+          "description": "Percent of the panel's default speed, 0-200."
+        },
+        "font": {
+          "name": "Font"
+        },
+        "duration_seconds": {
+          "name": "Duration",
+          "description": "Seconds the message stays up. Also holds the weather idle loop off the panel for this long."
+        },
+        "repeat": {
+          "name": "Repeat"
+        },
+        "stack": {
+          "name": "Stack",
+          "description": "Awtrix panels only: keep earlier notifications."
+        },
+        "wakeup": {
+          "name": "Wake up",
+          "description": "Awtrix panels only: wake the screen for this notification."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Awtrix panels only: icon name."
+        },
+        "panel": {
+          "name": "Panel name",
+          "description": "The panel name from displayd's configuration. Leave empty to target every panel."
+        },
+        "config_entry_id": {
+          "name": "displayd instance",
+          "description": "Required when several displayd instances are configured and you target by panel name."
+        }
+      }
+    },
+    "clear": {
+      "name": "Clear",
+      "description": "Dismiss the current message or blank the panel.",
+      "fields": {
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "set_brightness": {
+      "name": "Set brightness",
+      "description": "Set a panel's backlight.",
+      "fields": {
+        "percent": {
+          "name": "Brightness"
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "play_gif": {
+      "name": "Play GIF",
+      "description": "Ask a Pixoo panel to download and loop a GIF by URL. The URL must be reachable from the panel, not from Home Assistant.",
+      "fields": {
+        "url": {
+          "name": "GIF URL"
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "send_frames": {
+      "name": "Send frames",
+      "description": "Upload raw RGB24 frames, base64 encoded, one per frame. Pixoo panels accept at most 40 frames.",
+      "fields": {
+        "frames": {
+          "name": "Frames",
+          "description": "Base64 raw RGB24 buffers, width*height*3 bytes each."
+        },
+        "frame_delay_ms": {
+          "name": "Frame delay"
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "trigger_special": {
+      "name": "Trigger special",
+      "description": "Show an animation-set special or holiday on the panel.",
+      "fields": {
+        "condition": {
+          "name": "Condition",
+          "description": "A condition from the panel's Special select entity, for example `ufo-attack` or `christmas`."
+        },
+        "duration_minutes": {
+          "name": "Duration",
+          "description": "Minutes the special stays up. Default 30."
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "cancel_special": {
+      "name": "Cancel special",
+      "description": "Drop a triggered special and return to the weather image.",
+      "fields": {
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "start_bus": {
+      "name": "Start transit board",
+      "description": "Show a transit board preset for a while.",
+      "fields": {
+        "board": {
+          "name": "Board",
+          "description": "A board name from displayd's `bus_boards` configuration."
+        },
+        "duration_minutes": {
+          "name": "Duration",
+          "description": "Minutes the board stays up. Default 15, maximum 120."
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    },
+    "stop_bus": {
+      "name": "Stop transit board",
+      "description": "End a transit board session and hand the panel back to the idle content.",
+      "fields": {
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
+    }
+  }
+}

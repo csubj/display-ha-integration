@@ -1,0 +1,210 @@
+send_text:
+  fields:
+    text:
+      required: true
+      example: Bin night
+      selector:
+        text: null
+    color:
+      example: '#00FF00'
+      selector:
+        text: null
+    align:
+      selector:
+        select:
+          options:
+          - left
+          - center
+          - right
+    scroll:
+      selector:
+        boolean: null
+    speed:
+      selector:
+        number:
+          min: 0
+          max: 200
+          unit_of_measurement: '%'
+    font:
+      selector:
+        number:
+          min: 0
+          max: 64
+    duration_seconds:
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+    repeat:
+      selector:
+        number:
+          min: 0
+    stack:
+      selector:
+        boolean: null
+    wakeup:
+      selector:
+        boolean: null
+    icon:
+      selector:
+        text: null
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+clear:
+  fields:
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+set_brightness:
+  fields:
+    percent:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: '%'
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+play_gif:
+  fields:
+    url:
+      required: true
+      example: http://10.0.0.5:8000/weather.gif
+      selector:
+        text: null
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+send_frames:
+  fields:
+    frames:
+      required: true
+      selector:
+        object: null
+    frame_delay_ms:
+      selector:
+        number:
+          min: 0
+          max: 10000
+          unit_of_measurement: ms
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+trigger_special:
+  fields:
+    condition:
+      required: true
+      example: ufo-attack
+      selector:
+        text: null
+    duration_minutes:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+cancel_special:
+  fields:
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+start_bus:
+  fields:
+    board:
+      required: true
+      example: home
+      selector:
+        text: null
+    duration_minutes:
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
+stop_bus:
+  fields:
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true
