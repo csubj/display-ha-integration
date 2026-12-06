@@ -9,7 +9,7 @@
           "token": "API token"
         },
         "data_description": {
-          "url": "For example `http://displays.hcf:8080` or `http://10.0.0.50:8080`. No trailing path.",
+          "url": "Host and port of the displayd service, for example displays.hcf:8080 or 10.0.0.50:8080. No trailing path.",
           "token": "Optional. Leave empty when displayd runs without `DISPLAYS_API_TOKEN`."
         }
       },
