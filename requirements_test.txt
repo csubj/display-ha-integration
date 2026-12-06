@@ -1,2 +1,4 @@
+# pytest-homeassistant-custom-component 0.13.317+ requires Python >= 3.14;
+# CI runs the Python version Home Assistant 2026.2 supports, so stay below it.
 pytest-homeassistant-custom-component>=0.13.200,<0.13.317
 ruff>=0.17.6
