@@ -70,6 +70,15 @@ def register_displayd(aioclient_mock, *, text_status: int = 200):
         aioclient_mock.post(f"{base}/gif", json={"device": panel, "status": "playing"})
         aioclient_mock.post(f"{base}/frames", json={"device": panel, "frames": 1})
         aioclient_mock.post(
+            f"{base}/qr",
+            status=501 if panel == "tc002" else 200,
+            json=(
+                {"error": 'device "tc002" cannot upload frames'}
+                if panel == "tc002"
+                else {"device": panel, "status": "displayed", "modules": 29}
+            ),
+        )
+        aioclient_mock.post(
             f"{base}/idle/special", json={"device": panel, "showing": "ufo-attack-day"}
         )
         aioclient_mock.delete(
