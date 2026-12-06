@@ -116,3 +116,79 @@ async def test_options_flow_rejects_out_of_range(
         await hass.config_entries.options.async_configure(
             result["flow_id"], {"scan_interval": interval}
         )
+
+
+def test_flow_schemas_serialize():
+    """Every schema the frontend receives must convert to JSON.
+
+    A validator voluptuous_serialize cannot handle (cv.url used to be one)
+    makes the HTTP flow endpoint return a bare 500 instead of the form.
+    """
+    import voluptuous_serialize
+    from homeassistant.helpers import config_validation as cv
+
+    from custom_components.displayd.config_flow import (
+        REAUTH_SCHEMA,
+        STEP_USER_SCHEMA,
+        _options_schema,
+    )
+
+    for schema in (STEP_USER_SCHEMA, REAUTH_SCHEMA, _options_schema()):
+        converted = voluptuous_serialize.convert(
+            schema, custom_serializer=cv.custom_serializer
+        )
+        assert converted
+
+
+async def test_user_flow_rejects_bad_url(hass):
+    """A URL without a scheme or host is refused before any request."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_URL: "displayd.test"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_url"}
+
+
+async def test_reauth_flow_updates_token(hass, mock_displayd, config_entry):
+    """A rejected token can be replaced without removing the entry."""
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={
+            "source": config_entries.SOURCE_REAUTH,
+            "entry_id": config_entry.entry_id,
+        },
+        data=config_entry.data,
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_TOKEN: "new-token"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert config_entry.data[CONF_TOKEN] == "new-token"
+
+
+async def test_flow_endpoint_returns_form(hass, hass_client):
+    """The HTTP endpoint the UI calls answers with a serialized form."""
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, "config", {})
+    client = await hass_client()
+    response = await client.post(
+        "/api/config/config_entries/flow", json={"handler": DOMAIN}
+    )
+    assert response.status == 200
+    body = await response.json()
+    assert body["type"] == "form"
+    assert body["step_id"] == "user"
+    assert [field["name"] for field in body["data_schema"]] == ["url", "token"]

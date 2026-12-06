@@ -24,7 +24,8 @@
     "error": {
       "cannot_connect": "Cannot reach displayd at that URL.",
       "invalid_auth": "displayd rejected the API token.",
-      "unknown": "Unexpected error talking to displayd."
+      "unknown": "Unexpected error talking to displayd.",
+      "invalid_url": "Enter an absolute http or https URL with a host, for example displays.hcf:8080."
     },
     "abort": {
       "already_configured": "This displayd instance is already configured.",
