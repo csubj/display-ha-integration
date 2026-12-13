@@ -317,3 +317,38 @@ send_qr:
         device:
           integration: displayd
           multiple: true
+find_stops:
+  fields:
+    latitude:
+      required: true
+      example: 47.6062
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: 0.001
+    longitude:
+      required: true
+      example: -122.3321
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: 0.001
+    radius:
+      selector:
+        number:
+          min: 1
+          max: 2000
+          unit_of_measurement: m
+    panel:
+      selector:
+        text: null
+    config_entry_id:
+      selector:
+        text: null
+    device_id:
+      selector:
+        device:
+          integration: displayd
+          multiple: true

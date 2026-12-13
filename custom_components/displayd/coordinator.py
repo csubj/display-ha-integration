@@ -56,6 +56,11 @@ class PanelState:
             else []
         )
 
+    @property
+    def has_bus(self) -> bool:
+        """Return True when displayd runs bus boards for this panel."""
+        return self.bus is not None
+
 
 @dataclass
 class DisplaydData:
@@ -132,5 +137,14 @@ class DisplaydCoordinator(DataUpdateCoordinator[DisplaydData]):
             except DisplaydError as err:
                 LOGGER.debug("idle status for %s unavailable: %s", panel.name, err)
                 panel.idle = None
+
+        for panel in data.panels.values():
+            try:
+                panel.bus = await self.client.async_bus_status(panel.name)
+            except DisplaydNotFoundError:
+                panel.bus = None
+            except DisplaydError as err:
+                LOGGER.debug("bus status for %s unavailable: %s", panel.name, err)
+                panel.bus = None
 
         return data

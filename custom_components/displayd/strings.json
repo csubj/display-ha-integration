@@ -324,6 +324,30 @@
           "description": "Required when several displayd instances are configured and you target by panel name."
         }
       }
+    },
+    "find_stops": {
+      "name": "Find transit stops",
+      "description": "List OneBusAway stops near a coordinate, for authoring displayd's bus_boards. Returns the stops; needs a transit key configured in displayd.",
+      "fields": {
+        "latitude": {
+          "name": "Latitude",
+          "description": "Decimal degrees, -90 to 90."
+        },
+        "longitude": {
+          "name": "Longitude",
+          "description": "Decimal degrees, -180 to 180."
+        },
+        "radius": {
+          "name": "Radius",
+          "description": "Search radius in metres, 1 to 2000. Default 250."
+        },
+        "panel": {
+          "name": "Panel name"
+        },
+        "config_entry_id": {
+          "name": "displayd instance"
+        }
+      }
     }
   }
 }

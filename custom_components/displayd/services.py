@@ -11,7 +11,13 @@ from dataclasses import dataclass
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -46,6 +52,7 @@ from .const import (
     ATTR_LONGITUDE,
     ATTR_PANEL,
     ATTR_PERCENT,
+    ATTR_RADIUS,
     ATTR_REPEAT,
     ATTR_SCROLL,
     ATTR_SMS_MESSAGE,
@@ -66,6 +73,7 @@ from .const import (
     QR_ECC_LEVELS,
     SERVICE_CANCEL_SPECIAL,
     SERVICE_CLEAR,
+    SERVICE_FIND_STOPS,
     SERVICE_PLAY_GIF,
     SERVICE_SEND_FRAMES,
     SERVICE_SEND_QR,
@@ -377,6 +385,21 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def handle_stop_bus(call: ServiceCall) -> None:
         await _run(hass, call, lambda t: t.client.async_stop_bus(t.panel))
 
+    async def handle_find_stops(call: ServiceCall) -> ServiceResponse:
+        # Stop discovery belongs to the displayd instance (its transit key),
+        # not to a panel: any resolved target's client will do.
+        targets = _resolve(hass, call)
+        try:
+            result = await targets[0].client.async_bus_stops(
+                call.data[ATTR_LATITUDE],
+                call.data[ATTR_LONGITUDE],
+                call.data.get(ATTR_RADIUS),
+            )
+        except DisplaydError as err:
+            raise HomeAssistantError(f"displayd stop discovery failed: {err}") from err
+        stops = (result or {}).get("stops")
+        return {"stops": stops if isinstance(stops, list) else []}
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_SEND_TEXT,
@@ -512,6 +535,26 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN, SERVICE_STOP_BUS, handle_stop_bus, schema=_base_schema({})
     )
 
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_FIND_STOPS,
+        handle_find_stops,
+        schema=_base_schema(
+            {
+                vol.Required(ATTR_LATITUDE): vol.All(
+                    vol.Coerce(float), vol.Range(min=-90, max=90)
+                ),
+                vol.Required(ATTR_LONGITUDE): vol.All(
+                    vol.Coerce(float), vol.Range(min=-180, max=180)
+                ),
+                vol.Optional(ATTR_RADIUS): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=2000)
+                ),
+            }
+        ),
+        supports_response=SupportsResponse.ONLY,
+    )
+
 
 @callback
 def async_unregister_services(hass: HomeAssistant) -> None:
@@ -527,5 +570,6 @@ def async_unregister_services(hass: HomeAssistant) -> None:
         SERVICE_CANCEL_SPECIAL,
         SERVICE_START_BUS,
         SERVICE_STOP_BUS,
+        SERVICE_FIND_STOPS,
     ):
         hass.services.async_remove(DOMAIN, service)
