@@ -16,7 +16,8 @@ For every panel displayd reports:
 | Entity | Type | Purpose |
 | --- | --- | --- |
 | `binary_sensor.<panel>_connectivity` | connectivity | Whether displayd can reach the panel |
-| `sensor.<panel>_showing` | sensor | The idle image or special currently painted, plus idle-loop detail (daylight, next sunrise/sunset, holiday, hold, active session) |
+| `sensor.<panel>_showing` | sensor | The idle image or special currently painted, plus idle-loop detail (daylight, next sunrise/sunset, holiday, hold, active session, delivery/fallback for hosted playback) |
+| `sensor.<panel>_bus` | sensor | The transit board session: the board being shown or `off`, plus until, last paint, data age, last error and delivery. Only for panels with bus boards |
 | `number.<panel>_brightness` | number | Backlight 0-100 |
 | `button.<panel>_clear` | button | Dismiss the message or blank the panel |
 | `select.<panel>_special` | select | Trigger a special or holiday condition, or set `off` to cancel |
@@ -34,6 +35,7 @@ Actions (services):
 | `displayd.send_qr` | Pixoo: draw a QR symbol — a Wi-Fi join code, a URL or text, a contact card, a phone number, an SMS or email draft, or a map pin |
 | `displayd.trigger_special` / `displayd.cancel_special` | Animation-set specials and holidays |
 | `displayd.start_bus` / `displayd.stop_bus` | Transit board sessions |
+| `displayd.find_stops` | List OneBusAway stops near a coordinate (returns a response), for authoring displayd's `bus_boards` |
 
 Every action accepts a device target (the panel's Home Assistant device), a
 `panel` name from displayd's configuration, or neither — in which case it
@@ -151,13 +153,31 @@ Read the current idle image in a template:
 {{ states('sensor.pixoo_64_showing') }}
 {{ state_attr('sensor.pixoo_64_showing', 'daylight') }}
 ```
+Find stop ids for a new bus board (the action returns a response):
+
+```yaml
+      - action: displayd.find_stops
+        data:
+          latitude: 47.6062
+          longitude: -122.3321
+          radius: 500
+        response_variable: nearby
+      # nearby.stops -> [{id: "1_22630", name: ..., routes: ["21"], ...}]
+```
+
+Read the bus session in a template:
+
+```yaml
+{{ states('sensor.pixoo_64_bus') }}            # the board name, or off
+{{ state_attr('sensor.pixoo_64_bus', 'until') }}
+```
 
 ## How it talks to displayd
 
 The integration is a thin client over displayd's documented `/v1` API:
 
-- `GET /v1/devices?probe=1` and `GET /v1/devices/{name}/idle` on the poll
-  interval.
+- `GET /v1/devices?probe=1`, `GET /v1/devices/{name}/idle` and
+  `GET /v1/devices/{name}/bus` on the poll interval.
 - `POST`/`DELETE` on the write routes for the entities and actions above.
 
 displayd stays the single writer to each panel. The integration never talks to
@@ -204,6 +224,9 @@ the `501` error below.
 
 - The Pixoo does not report its backlight, so `number.<panel>_brightness`
   restores the last value Home Assistant set and is optimistic.
+  displayd's chart can also dim the panel on a night schedule
+  (`brightnessSchedule`, chart 0.8.0); those changes happen on the panel and
+  the number entity does not track them.
 - `play_gif` returning success means displayd accepted the URL; the panel
   downloads it asynchronously. Serve the GIF from a host the panel can reach.
 - The `Special` select only appears for panels that displayd runs a weather

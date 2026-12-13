@@ -41,6 +41,7 @@ SERVICE_CANCEL_SPECIAL: Final = "cancel_special"
 SERVICE_START_BUS: Final = "start_bus"
 SERVICE_STOP_BUS: Final = "stop_bus"
 SERVICE_SEND_QR: Final = "send_qr"
+SERVICE_FIND_STOPS: Final = "find_stops"
 
 # Service fields.
 ATTR_PANEL: Final = "panel"
@@ -84,6 +85,7 @@ ATTR_EMAIL_BODY: Final = "email_body"
 ATTR_LATITUDE: Final = "latitude"
 ATTR_LONGITUDE: Final = "longitude"
 ATTR_GEO_LABEL: Final = "geo_label"
+ATTR_RADIUS: Final = "radius"
 
 ALIGNMENTS: Final = ["left", "center", "right"]
 QR_AUTHS: Final = ["WPA", "WEP", "nopass"]
@@ -96,5 +98,6 @@ KEY_BRIGHTNESS: Final = "brightness"
 KEY_CLEAR: Final = "clear"
 KEY_SPECIAL: Final = "special"
 KEY_NOTIFY: Final = "notify"
+KEY_BUS: Final = "bus"
 
 SPECIAL_OFF: Final = "off"

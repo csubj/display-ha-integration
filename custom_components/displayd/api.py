@@ -144,6 +144,15 @@ class DisplaydClient:
         """Return the transit board session status for a panel."""
         return await self._request("GET", f"/v1/devices/{panel}/bus")
 
+    async def async_bus_stops(
+        self, latitude: float, longitude: float, radius: int | None = None
+    ) -> dict[str, Any]:
+        """List transit stops near a coordinate, for authoring bus boards."""
+        params: dict[str, Any] = {"lat": latitude, "lon": longitude}
+        if radius is not None:
+            params["radius"] = radius
+        return await self._request("GET", "/v1/bus/stops", params=params)
+
     async def async_send_text(
         self,
         panel: str,

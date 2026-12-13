@@ -27,6 +27,15 @@ async def test_setup_creates_entities(
     assert showing.state == "rain-day"
     assert showing.attributes["daylight"] == "day"
     assert "ufo-attack" in showing.attributes["specials"]
+    assert showing.attributes["delivery"] == "push"
+    assert showing.attributes["fallback_reason"] == "fetch timeout"
+
+    bus = hass.states.get("sensor.pixoo_64_bus")
+    assert bus.state == "home"
+    assert bus.attributes["boards"] == ["home"]
+    assert bus.attributes["data_age_seconds"] == 12.5
+    # The panel without bus boards gets no Bus sensor.
+    assert hass.states.get("sensor.tc002_bus") is None
 
     assert hass.states.get("number.pixoo_64_brightness").state == "unknown"
     assert hass.states.get("button.pixoo_64_clear") is not None

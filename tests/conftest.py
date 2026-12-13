@@ -26,6 +26,35 @@ IDLE_STATUS: dict[str, Any] = {
     "holiday": "",
     "holidays": ["christmas", "halloween"],
     "specials": ["ufo-attack", "kraken"],
+    "delivery": "push",
+    "fallback_reason": "fetch timeout",
+    "hosted_backoff_until": "2026-12-07T05:10:00Z",
+}
+
+BUS_STATUS: dict[str, Any] = {
+    "device": "pixoo-64",
+    "active": True,
+    "board": "home",
+    "until": "2026-12-12T17:00:00Z",
+    "last_paint": "2026-12-12T16:31:00Z",
+    "data_age_seconds": 12.5,
+    "clock_offset_ms": -40,
+    "overlay": "composite",
+    "boards": ["home"],
+    "delivery": "push",
+}
+
+STOPS: dict[str, Any] = {
+    "stops": [
+        {
+            "id": "1_22630",
+            "name": "35th Ave SW & SW Elmgrove St",
+            "direction": "N",
+            "lat": 47.561,
+            "lon": -122.376,
+            "routes": ["21"],
+        }
+    ]
 }
 
 
@@ -41,7 +70,13 @@ def expected_lingering_timers() -> bool:
     return True
 
 
-def register_displayd(aioclient_mock, *, text_status: int = 200):
+def register_displayd(
+    aioclient_mock,
+    *,
+    text_status: int = 200,
+    bus_status: dict[str, Any] | None = None,
+    stops_status: int = 200,
+):
     """Register displayd's read and write routes against the mock."""
     aioclient_mock.get(f"{BASE_URL}/healthz", json={"status": "ok"})
     aioclient_mock.get(f"{BASE_URL}/v1/devices", json=DEVICES)
@@ -49,6 +84,22 @@ def register_displayd(aioclient_mock, *, text_status: int = 200):
     aioclient_mock.get(f"{BASE_URL}/v1/devices/pixoo-64/idle", json=IDLE_STATUS)
     aioclient_mock.get(
         f"{BASE_URL}/v1/devices/tc002/idle", status=404, json={"error": "no idle loop"}
+    )
+    aioclient_mock.get(
+        f"{BASE_URL}/v1/devices/pixoo-64/bus",
+        json=BUS_STATUS if bus_status is None else bus_status,
+    )
+    aioclient_mock.get(
+        f"{BASE_URL}/v1/devices/tc002/bus", status=404, json={"error": "no bus boards"}
+    )
+    aioclient_mock.get(
+        f"{BASE_URL}/v1/bus/stops",
+        status=stops_status,
+        json=(
+            STOPS
+            if stops_status == 200
+            else {"error": "stop discovery needs a transit key and bus_boards"}
+        ),
     )
     for panel in ("pixoo-64", "tc002"):
         base = f"{BASE_URL}/v1/devices/{panel}"
